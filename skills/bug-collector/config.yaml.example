@@ -1,0 +1,299 @@
+# bug-collector 配置文件
+# 复制此文件为 config.yaml 并填写实际配置
+
+# 飞书配置
+feishu:
+  # 飞书开放平台应用 ID
+  app_id: "your_app_id_here"
+  
+  # 飞书开放平台应用密钥
+  app_secret: "your_app_secret_here"
+  
+  # 默认的多维表格 URL（可选）
+  default_bitable_url: "https://your-domain.feishu.cn/base/your_app_token?table=your_table_id"
+  
+  # API 请求超时时间（秒）
+  timeout: 30
+
+# Bug 分类配置
+categories:
+  前端:
+    - "UI"
+    - "界面"
+    - "样式"
+    - "CSS"
+    - "JavaScript"
+    - "浏览器"
+    - "前端"
+    - "网页"
+    - "布局"
+    - "响应式"
+  
+  后端:
+    - "API"
+    - "服务器"
+    - "数据库"
+    - "性能"
+    - "接口"
+    - "后端"
+    - "服务端"
+    - "逻辑"
+    - "算法"
+  
+  移动端:
+    - "iOS"
+    - "Android"
+    - "手机"
+    - "APP"
+    - "移动端"
+    - "客户端"
+    - "原生"
+    - "混合"
+  
+  功能:
+    - "功能"
+    - "特性"
+    - "需求"
+    - "业务逻辑"
+    - "流程"
+    - "操作"
+    - "交互"
+  
+  安全:
+    - "安全"
+    - "漏洞"
+    - "权限"
+    - "认证"
+    - "授权"
+    - "加密"
+    - "XSS"
+    - "SQL注入"
+  
+  文档:
+    - "文档"
+    - "说明"
+    - "帮助"
+    - "教程"
+    - "注释"
+    - "README"
+  
+  其他: []
+
+# 多维表格字段映射
+bitable_fields:
+  # 基础字段
+  "Bug ID": "text"
+  "标题": "text"
+  "详细描述": "text"
+  "提出人": "user"
+  "提出时间": "datetime"
+  "分类": "single_select"
+  "优先级": "single_select"
+  "状态": "single_select"
+  "负责人": "user"
+  "解决时间": "datetime"
+  "备注": "text"
+  
+  # 扩展字段（可选）
+  "复现步骤": "text"
+  "预期结果": "text"
+  "实际结果": "text"
+  "影响版本": "text"
+  "截图链接": "url"
+  "相关任务": "url"
+  "环境信息": "text"
+
+# 优先级选项
+priority_options:
+  - "高"
+  - "中"
+  - "低"
+
+# 状态选项
+status_options:
+  - "新建"
+  - "处理中"
+  - "已解决"
+  - "已关闭"
+  - "已拒绝"
+
+# 分类选项（与上面的 categories 对应）
+category_options:
+  - "前端"
+  - "后端"
+  - "移动端"
+  - "功能"
+  - "安全"
+  - "文档"
+  - "其他"
+
+# 权限配置
+permissions:
+  # 默认给提出人添加的权限级别
+  default_permission: "edit"  # view/edit/full_access
+  
+  # 是否自动给提出人添加权限
+  auto_add_permission: true
+  
+  # 权限添加失败时的处理方式
+  on_permission_fail: "warn"  # warn/ignore/retry/stop
+  
+  # 重试次数
+  retry_count: 3
+  
+  # 重试间隔（秒）
+  retry_interval: 2
+
+# 日志配置
+logging:
+  # 日志级别：DEBUG/INFO/WARNING/ERROR
+  level: "INFO"
+  
+  # 日志文件路径
+  file_path: "logs/bug-collector.log"
+  
+  # 是否输出到控制台
+  console: true
+  
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # 最大日志文件大小（MB）
+  max_size: 10
+  
+  # 保留的日志文件数量
+  backup_count: 5
+
+# 通知配置（可选）
+notifications:
+  # 是否启用通知
+  enabled: false
+  
+  # 通知方式：email/slack/feishu/wechat
+  method: "email"
+  
+  # 通知接收人
+  recipients:
+    - "team@example.com"
+  
+  # 通知模板
+  template: |
+    新的 Bug 已提交：
+    ID: {bug_id}
+    标题: {title}
+    提出人: {reporter}
+    优先级: {priority}
+    分类: {category}
+    链接: {bitable_url}
+
+# 数据验证规则
+validation:
+  # 标题最小长度
+  title_min_length: 5
+  
+  # 标题最大长度
+  title_max_length: 200
+  
+  # 描述最小长度
+  description_min_length: 10
+  
+  # 描述最大长度
+  description_max_length: 5000
+  
+  # 必填字段
+  required_fields:
+    - "title"
+    - "description"
+    - "reporter"
+
+# 性能配置
+performance:
+  # 批量处理的最大记录数
+  batch_size: 50
+  
+  # 请求间隔（毫秒，避免 API 限流）
+  request_interval: 100
+  
+  # 连接池大小
+  connection_pool: 10
+  
+  # 超时设置
+  connect_timeout: 10
+  read_timeout: 30
+
+# 高级配置（一般不需要修改）
+advanced:
+  # 用户标识解析策略
+  user_identifier_strategy:
+    # 优先尝试的类型顺序
+    priority: ["email", "userid", "openid", "unionid"]
+    
+    # 是否自动检测类型
+    auto_detect: true
+    
+    # 用户标识正则表达式
+    patterns:
+      email: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      userid: "^u_[a-zA-Z0-9]+$"
+      openid: "^ou_[a-zA-Z0-9]+$"
+      unionid: "^on_[a-zA-Z0-9]+$"
+  
+  # 错误处理策略
+  error_handling:
+    # 是否启用重试
+    enable_retry: true
+    
+    # 最大重试次数
+    max_retries: 3
+    
+    # 重试延迟策略：fixed/exponential/random
+    retry_delay_strategy: "exponential"
+    
+    # 初始延迟（秒）
+    initial_delay: 1
+    
+    # 最大延迟（秒）
+    max_delay: 30
+    
+    # 是否记录错误到专门的文件
+    log_errors: true
+    
+    # 错误日志文件
+    error_log: "logs/errors.log"
+  
+  # 缓存配置
+  cache:
+    # 是否启用缓存
+    enabled: false
+    
+    # 缓存类型：memory/redis/file
+    type: "memory"
+    
+    # 缓存过期时间（秒）
+    ttl: 3600
+    
+    # 最大缓存条目数
+    max_entries: 1000
+
+# 环境特定配置（可通过环境变量覆盖）
+env:
+  # 开发环境
+  development:
+    logging:
+      level: "DEBUG"
+    feishu:
+      default_bitable_url: "https://example.feishu.cn/base/dev_app_token?table=dev_table"
+  
+  # 测试环境
+  testing:
+    logging:
+      level: "INFO"
+    feishu:
+      default_bitable_url: "https://example.feishu.cn/base/test_app_token?table=test_table"
+  
+  # 生产环境
+  production:
+    logging:
+      level: "WARNING"
+    feishu:
+      default_bitable_url: "https://example.feishu.cn/base/prod_app_token?table=prod_table"

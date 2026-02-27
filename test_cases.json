@@ -1,0 +1,493 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-R7-001",
+      "name": "R7身份正常查询",
+      "method": "GET",
+      "url": "/api/v2/users/identities/R7",
+      "headers": {
+        "Authorization": "Bearer valid_token_r7",
+        "Accept": "application/json"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "identity": "R7",
+        "name": "特权用户",
+        "description": "新增特权用户，具有读写管理权限",
+        "level": 7,
+        "permissions": [
+          "read",
+          "write",
+          "manage_data",
+          "generate_reports"
+        ],
+        "created_at": "2026-01-27T07:33:08.102850Z",
+        "updated_at": "2026-02-25T07:33:08.102853Z",
+        "is_active": true,
+        "max_sessions": 5,
+        "features": [
+          "basic_access",
+          "view_data",
+          "data_management",
+          "report_generation",
+          "api_access",
+          "bulk_operations"
+        ]
+      },
+      "description": "验证R7身份信息正确返回"
+    },
+    {
+      "id": "TC-R7-002",
+      "name": "R7身份权限验证",
+      "method": "GET",
+      "url": "/api/v2/users/permissions/R7",
+      "headers": {
+        "Authorization": "Bearer valid_token_r7"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "permissions": [
+          "read",
+          "write",
+          "manage_data",
+          "generate_reports"
+        ],
+        "can_delete": false,
+        "can_manage_users": false
+      },
+      "description": "验证R7身份权限配置正确"
+    },
+    {
+      "id": "TC-R8-001",
+      "name": "R8身份正常查询",
+      "method": "GET",
+      "url": "/api/v2/users/identities/R8",
+      "headers": {
+        "Authorization": "Bearer valid_token_r8",
+        "Accept": "application/json"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "identity": "R8",
+        "name": "系统管理员",
+        "description": "新增系统管理员，具有完全管理权限",
+        "level": 8,
+        "permissions": [
+          "read",
+          "write",
+          "delete",
+          "manage_users",
+          "system_config"
+        ],
+        "created_at": "2026-01-27T07:33:08.102864Z",
+        "updated_at": "2026-02-25T07:33:08.102865Z",
+        "is_active": true,
+        "max_sessions": 5,
+        "features": [
+          "basic_access",
+          "view_data",
+          "user_management",
+          "system_settings",
+          "audit_logs",
+          "backup_restore",
+          "all_features"
+        ]
+      },
+      "description": "验证R8身份信息正确返回"
+    },
+    {
+      "id": "TC-R8-002",
+      "name": "R8身份删除操作",
+      "method": "DELETE",
+      "url": "/api/v2/users/data/123",
+      "headers": {
+        "Authorization": "Bearer valid_token_r8"
+      },
+      "expected_status": 204,
+      "expected_response": null,
+      "description": "验证R8身份具有删除权限"
+    },
+    {
+      "id": "TC-ERR-001",
+      "name": "无效身份查询",
+      "method": "GET",
+      "url": "/api/v2/users/identities/R9",
+      "headers": {
+        "Authorization": "Bearer valid_token"
+      },
+      "expected_status": 404,
+      "expected_response": {
+        "error": "身份类型不存在",
+        "code": "IDENTITY_NOT_FOUND",
+        "message": "请求的身份类型R9不存在"
+      },
+      "description": "验证查询不存在的身份返回404错误"
+    },
+    {
+      "id": "TC-ERR-002",
+      "name": "权限不足访问R8",
+      "method": "GET",
+      "url": "/api/v2/users/identities/R8",
+      "headers": {
+        "Authorization": "Bearer low_privilege_token"
+      },
+      "expected_status": 403,
+      "expected_response": {
+        "error": "权限不足",
+        "code": "INSUFFICIENT_PERMISSIONS",
+        "message": "当前用户无权访问R8身份信息"
+      },
+      "description": "验证低权限用户无法访问R8身份"
+    },
+    {
+      "id": "TC-BATCH-001",
+      "name": "批量查询所有身份",
+      "method": "GET",
+      "url": "/api/v2/users/identities",
+      "headers": {
+        "Authorization": "Bearer admin_token",
+        "Accept": "application/json"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "identities": [
+          {
+            "identity": "R1",
+            "name": "初级用户",
+            "description": "基础访问权限",
+            "level": 1,
+            "permissions": [
+              "read"
+            ],
+            "created_at": "2026-01-27T07:33:08.102878Z",
+            "updated_at": "2026-01-27T07:33:08.102878Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R2",
+            "name": "普通用户",
+            "description": "标准用户权限",
+            "level": 2,
+            "permissions": [
+              "read",
+              "basic_write"
+            ],
+            "created_at": "2026-01-27T07:33:08.102886Z",
+            "updated_at": "2026-01-27T07:33:08.102886Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R3",
+            "name": "高级用户",
+            "description": "增强功能权限",
+            "level": 3,
+            "permissions": [
+              "read",
+              "write",
+              "export"
+            ],
+            "created_at": "2026-01-27T07:33:08.102892Z",
+            "updated_at": "2026-01-27T07:33:08.102892Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R4",
+            "name": "专业用户",
+            "description": "专业工具权限",
+            "level": 4,
+            "permissions": [
+              "read",
+              "write",
+              "export",
+              "analyze"
+            ],
+            "created_at": "2026-01-27T07:33:08.102898Z",
+            "updated_at": "2026-01-27T07:33:08.102898Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R5",
+            "name": "专家用户",
+            "description": "专家级权限",
+            "level": 5,
+            "permissions": [
+              "read",
+              "write",
+              "export",
+              "analyze",
+              "configure"
+            ],
+            "created_at": "2026-01-27T07:33:08.102906Z",
+            "updated_at": "2026-01-27T07:33:08.102906Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R6",
+            "name": "资深用户",
+            "description": "资深用户权限",
+            "level": 6,
+            "permissions": [
+              "read",
+              "write",
+              "export",
+              "analyze",
+              "configure",
+              "approve"
+            ],
+            "created_at": "2026-01-27T07:33:08.102912Z",
+            "updated_at": "2026-01-27T07:33:08.102912Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "standard_features"
+            ]
+          },
+          {
+            "identity": "R7",
+            "name": "特权用户",
+            "description": "新增特权用户，具有读写管理权限",
+            "level": 7,
+            "permissions": [
+              "read",
+              "write",
+              "manage_data",
+              "generate_reports"
+            ],
+            "created_at": "2026-01-27T07:33:08.102920Z",
+            "updated_at": "2026-02-25T07:33:08.102921Z",
+            "is_active": true,
+            "max_sessions": 5,
+            "features": [
+              "basic_access",
+              "view_data",
+              "data_management",
+              "report_generation",
+              "api_access",
+              "bulk_operations"
+            ]
+          },
+          {
+            "identity": "R8",
+            "name": "系统管理员",
+            "description": "新增系统管理员，具有完全管理权限",
+            "level": 8,
+            "permissions": [
+              "read",
+              "write",
+              "delete",
+              "manage_users",
+              "system_config"
+            ],
+            "created_at": "2026-01-27T07:33:08.102927Z",
+            "updated_at": "2026-02-25T07:33:08.102928Z",
+            "is_active": true,
+            "max_sessions": 5,
+            "features": [
+              "basic_access",
+              "view_data",
+              "user_management",
+              "system_settings",
+              "audit_logs",
+              "backup_restore",
+              "all_features"
+            ]
+          },
+          {
+            "identity": "管理员",
+            "name": "超级管理员",
+            "description": "系统超级管理员",
+            "level": 9,
+            "permissions": [
+              "read",
+              "write",
+              "delete",
+              "manage_all",
+              "system_admin"
+            ],
+            "created_at": "2026-01-27T07:33:08.102934Z",
+            "updated_at": "2026-01-27T07:33:08.102934Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access",
+              "view_data",
+              "all_features",
+              "system_admin"
+            ]
+          },
+          {
+            "identity": "访客",
+            "name": "访客用户",
+            "description": "只读访客权限",
+            "level": 0,
+            "permissions": [
+              "read"
+            ],
+            "created_at": "2026-01-27T07:33:08.102940Z",
+            "updated_at": "2026-01-27T07:33:08.102940Z",
+            "is_active": true,
+            "max_sessions": 3,
+            "features": [
+              "basic_access"
+            ]
+          }
+        ],
+        "total": 10,
+        "page": 1,
+        "page_size": 20
+      },
+      "description": "验证批量查询包含所有身份类型"
+    },
+    {
+      "id": "TC-BATCH-002",
+      "name": "过滤查询R7和R8",
+      "method": "GET",
+      "url": "/api/v2/users/identities?types=R7,R8",
+      "headers": {
+        "Authorization": "Bearer valid_token"
+      },
+      "expected_status": 200,
+      "expected_response": {
+        "identities": [
+          {
+            "identity": "R7",
+            "name": "特权用户",
+            "description": "新增特权用户，具有读写管理权限",
+            "level": 7,
+            "permissions": [
+              "read",
+              "write",
+              "manage_data",
+              "generate_reports"
+            ],
+            "created_at": "2026-01-27T07:33:08.102948Z",
+            "updated_at": "2026-02-25T07:33:08.102949Z",
+            "is_active": true,
+            "max_sessions": 5,
+            "features": [
+              "basic_access",
+              "view_data",
+              "data_management",
+              "report_generation",
+              "api_access",
+              "bulk_operations"
+            ]
+          },
+          {
+            "identity": "R8",
+            "name": "系统管理员",
+            "description": "新增系统管理员，具有完全管理权限",
+            "level": 8,
+            "permissions": [
+              "read",
+              "write",
+              "delete",
+              "manage_users",
+              "system_config"
+            ],
+            "created_at": "2026-01-27T07:33:08.102996Z",
+            "updated_at": "2026-02-25T07:33:08.103000Z",
+            "is_active": true,
+            "max_sessions": 5,
+            "features": [
+              "basic_access",
+              "view_data",
+              "user_management",
+              "system_settings",
+              "audit_logs",
+              "backup_restore",
+              "all_features"
+            ]
+          }
+        ],
+        "total": 2
+      },
+      "description": "验证过滤查询只返回R7和R8身份"
+    }
+  ],
+  "performance_scenarios": [
+    {
+      "name": "单用户查询R7身份",
+      "concurrent_users": 1,
+      "duration_seconds": 60,
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/api/v2/users/identities/R7"
+        }
+      ],
+      "expected_avg_response_time": 100,
+      "expected_success_rate": 99.9
+    },
+    {
+      "name": "多用户混合查询",
+      "concurrent_users": 50,
+      "duration_seconds": 300,
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/api/v2/users/identities/R7",
+          "weight": 40
+        },
+        {
+          "method": "GET",
+          "url": "/api/v2/users/identities/R8",
+          "weight": 40
+        },
+        {
+          "method": "GET",
+          "url": "/api/v2/users/identities",
+          "weight": 20
+        }
+      ],
+      "expected_avg_response_time": 200,
+      "expected_success_rate": 99.5
+    },
+    {
+      "name": "高并发身份列表查询",
+      "concurrent_users": 100,
+      "duration_seconds": 180,
+      "requests": [
+        {
+          "method": "GET",
+          "url": "/api/v2/users/identities"
+        }
+      ],
+      "expected_avg_response_time": 300,
+      "expected_success_rate": 99.0
+    }
+  ],
+  "generated_at": "2026-02-26T07:33:08.103225"
+}

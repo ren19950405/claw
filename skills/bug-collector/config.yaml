@@ -1,0 +1,185 @@
+# bug-collector 配置文件
+# 请填写实际的飞书配置信息
+
+# 飞书配置
+feishu:
+  # 飞书开放平台应用 ID（必填）
+  app_id: "cli_a9f6f6b685e11cbb"
+  
+  # 飞书开放平台应用密钥（必填）
+  app_secret: "Q8LonrXmKC2gw60oMx09LgaIFajtS8PR"
+  
+  # 默认的多维表格 URL（必填）
+  # 格式：https://your-domain.feishu.cn/base/your_app_token?table=your_table_id
+  default_bitable_url: "https://hf7l9aiqzx.feishu.cn/base/Xfn0brWkQagD9mspPvbcYdVDnf5?table=tblF2wS4cH59lPgd"
+  
+  # API 请求超时时间（秒）
+  timeout: 30
+
+# Bug 分类配置（根据表格实际分类调整）
+categories:
+  功能:
+    - "功能"
+    - "特性"
+    - "需求"
+    - "业务逻辑"
+    - "流程"
+    - "操作"
+    - "交互"
+    - "功能"
+  
+  性能:
+    - "性能"
+    - "速度"
+    - "响应"
+    - "延迟"
+    - "吞吐量"
+    - "优化"
+  
+  安全:
+    - "安全"
+    - "漏洞"
+    - "权限"
+    - "认证"
+    - "授权"
+    - "加密"
+    - "XSS"
+    - "SQL注入"
+    - "安全"
+  
+  UI:
+    - "UI"
+    - "界面"
+    - "样式"
+    - "CSS"
+    - "布局"
+    - "响应式"
+    - "设计"
+    - "用户体验"
+  
+  数据:
+    - "数据"
+    - "数据库"
+    - "存储"
+    - "查询"
+    - "同步"
+    - "备份"
+    - "迁移"
+  
+  其他:
+    - "其他"
+    - "文档"
+    - "配置"
+    - "部署"
+    - "监控"
+    - "日志"
+
+# 多维表格字段映射（根据实际表格字段调整）
+bitable_fields:
+  # 基础字段
+  "国际酒店bug 收集": "text"  # Bug ID/编号
+  "标题": "text"
+  "描述": "text"           # 详细描述
+  "提出人": "text"         # 原配置是user类型，但表格中是Text类型
+  "创建时间": "datetime"   # 提出时间
+  "分类": "single_select"
+  "优先级": "single_select"
+  "状态": "single_select"
+  "负责人": "text"         # 原配置是user类型，但表格中是Text类型
+
+# 优先级选项
+priority_options:
+  - "高"
+  - "中"
+  - "低"
+
+# 状态选项（根据表格实际选项）
+status_options:
+  - "待处理"
+  - "处理中"
+  - "已解决"
+  - "已关闭"
+
+# 分类选项（根据表格实际选项）
+category_options:
+  - "功能"
+  - "性能"
+  - "安全"
+  - "UI"
+  - "数据"
+  - "其他"
+
+# 权限配置
+permissions:
+  # 默认给提出人添加的权限级别
+  default_permission: "edit"  # view/edit/full_access
+  
+  # 是否自动给提出人添加权限
+  auto_add_permission: true
+  
+  # 权限添加失败时的处理方式
+  on_permission_fail: "warn"  # warn/ignore/retry/stop
+  
+  # 重试次数
+  retry_count: 3
+  
+  # 重试间隔（秒）
+  retry_interval: 2
+
+# 日志配置
+logging:
+  # 日志级别：DEBUG/INFO/WARNING/ERROR
+  level: "INFO"
+  
+  # 日志文件路径
+  file_path: "logs/bug-collector.log"
+  
+  # 是否输出到控制台
+  console: true
+  
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 数据验证规则
+validation:
+  # 标题最小长度
+  title_min_length: 5
+  
+  # 标题最大长度
+  title_max_length: 200
+  
+  # 描述最小长度
+  description_min_length: 10
+  
+  # 描述最大长度
+  description_max_length: 5000
+  
+  # 必填字段
+  required_fields:
+    - "title"
+    - "description"
+    - "reporter"
+
+# 触发关键词配置
+triggers:
+  # 触发bug收集的关键词
+  keywords:
+    - "一键bug"
+    - "提交bug"
+    - "记录bug"
+    - "报告bug"
+    - "bug报告"
+    - "bug收集"
+    - "bug"
+    - "缺陷"
+    - "问题"
+    - "故障"
+  
+  # 是否启用模糊匹配
+  fuzzy_match: true
+  
+  # 匹配模式：exact（精确）或 contains（包含）
+  match_mode: "contains"
+
+# 环境配置（默认使用开发环境）
+environment: "development"

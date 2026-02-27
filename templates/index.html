@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>群消息关键词提取系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .keyword-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .keyword-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        
+        .keyword-item:hover {
+            background: #e9ecef;
+        }
+        
+        .keyword-text {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .keyword-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .chart-container {
+            height: 300px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .group-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .group-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .group-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .group-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .group-stats {
+            text-align: right;
+        }
+        
+        .group-count {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .group-time {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        
+        .search-box {
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .analysis-section {
+            margin-top: 40px;
+        }
+        
+        .textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+        
+        .textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .method-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .method-tab {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .method-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>群消息关键词提取系统</h1>
+            <p>实时监控、分析与可视化群聊关键词</p>
+        </div>
+        
+        <div class="dashboard">
+            <!-- 实时数据卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">实时监控</div>
+                        <div class="card-subtitle" id="lastUpdate">最后更新: --:--:--</div>
+                    </div>
+                    <div class="btn" onclick="refreshData()">刷新</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="activeGroups">0</div>
+                        <div class="stat-label">活跃群组</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalKeywords">0</div>
+                        <div class="stat-label">关键词总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="topKeyword">--</div>
+                        <div class="stat-label">最热关键词</div>
+                    </div>
+                </div>
+                
+                <div class="card-title">热门关键词 Top 10</div>
+                <div class="keyword-list" id="realtimeKeywords">
+                    <!-- 关键词列表将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 群组列表卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">群组列表</div>
+                    <div class="card-subtitle">按最后活跃时间排序</div>
+                </div>
+                
+                <div class="group-list" id="groupList">
+                    <!-- 群组列表将通过JS动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 趋势图表卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">消息趋势</div>
+                    <div class="card-subtitle">最近7天活动趋势</div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 文本分析卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">文本分析</div>
+                    <div class="card-subtitle">输入文本进行关键词提取</div>
+                </div>
+                
+                <textarea class="textarea" id="analyzeText" placeholder="请输入要分析的文本..."></textarea>
+                
+                <div class="method-tabs">
+                    <div class="method-tab active" onclick="setMethod('tfidf')">TF-IDF</div>
+                    <div class="method-tab" onclick="setMethod('textrank')">TextRank</div>
+                    <div class="method-tab" onclick="setMethod('frequency')">词频统计</div>
+                </div>
+                
+                <button class="btn" onclick="analyzeText()" style="width: 100%;">分析文本</button>
+                
+                <div id="analysisResult" style="margin-top: 20px; display: none;">
+                    <div class="card-title">分析结果</div>
+                    <div class="keyword-list" id="analysisKeywords"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 详细分析区域 -->
+        <div class="analysis-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">详细分析</div>
+                    <div class="card-subtitle" id="selectedGroupInfo">请选择一个群组查看详细分析</div>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索消息内容...">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                    <div>
+                        <div class="card-title">活跃用户 Top 10</div>
+                        <div class="keyword-list" id="activeUsers">
+                            <!-- 活跃用户列表 -->
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="card-title">时段分布</div>
+                        <div class="chart-container">
+                            <canvas id="hourChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <div class="card-title">最近消息</div>
+                    <div class="keyword-list" id="recentMessages" style="max-height: 200px;">
+                        <!-- 最近消息列表 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>群消息关键词提取系统 &copy; 2024 | 基于TF-IDF、TextRank算法</p>
+            <p>数据更新频率: 5分钟 | 支持实时监控与历史分析</p>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let currentMethod = 'tfidf';
+        let selectedGroupId = null;
+        let trendChart = null;
+        let hourChart = null;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRealtimeData();
+            loadGroups();
+            setInterval(loadRealtimeData, 30000); // 每30秒更新实时数据
+        });
+        
+        // 设置分析方法
+        function setMethod(method) {
+            currentMethod = method;
+            document.querySelectorAll('.method-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // 刷新数据
+        function refreshData() {
+            loadRealtimeData();
+            loadGroups();
+            if (selectedGroupId) {
+                loadGroupDetails(selectedGroupId);
+            }
+        }
+        
+        // 加载实时数据
+        async function loadRealtimeData() {
+            try {
+                const response = await fetch('/api/realtime');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // 更新统计数据
+                    document.getElementById('activeGroups').textContent = data.active_groups;
+                    document.getElementById('totalKeywords').textContent = data.top_keywords.length;
+                    document.getElementById('topKeyword').textContent = data.top_keywords[0]?.keyword || '--';
+                    document.getElementById('lastUpdate').textContent = `最后更新: ${new Date(data.last_update).toLocaleTimeString()}`;
+                    
+                    // 更新关键词列表
+                    const keywordsHtml = data.top_keywords.map(item => `
+                        <div class="keyword-item">
+                            <span class="keyword-text">${item.keyword}</span>
+                            <span class="keyword-count">${item.count}</span>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('realtimeKeywords').innerHTML = keywordsHtml;
+                }
+            } catch (error) {
+                console.error('加载实时数据失败:', error);
+            }
+        }
+        
+        // 加载群组列表
+        async function loadGroups() {
+            try {
+                const response = await fetch('/api/groups');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const groupsHtml = data.groups.map(group => `
+                        <div class="group-item" onclick="selectGroup('${group.group_id}')">
+                            <div>
+                                <div class="group-name">${group.group_id}</div>
+                                <div class="group-time">最后活跃: ${new Date(group.last_activity).toLocaleString()}</div>
+                            </div>
+                            <div class="group-stats">
+                                <div class="group-count">${group.message_count}</div>
+                                <div class="group-time">条消息</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('groupList').innerHTML = groupsHtml;
+                }
+            } catch (error) {
+                console.error('加载群组列表失败:', error);
+            }
+        }
+        
+        // 选择群组
+        async function selectGroup(groupId) {
+            selectedGroupId = groupId;
+            document.getElementById('selectedGroupInfo').textContent = `当前选择: ${groupId}`;
+            
+            // 加载群组详情
+            await loadGroupDetails(groupId);
+            
+            // 加载趋势数据
+            await loadTrendData(groupId);
+            
+            // 加载时段分布
+            await loadHourDistribution(groupId);
+        }
+        
+        // 加载群组详情
+        async function loadGroupDetails(groupId) {
+            try {
+                const response = await fetch(`/api/group/${groupId}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // 更新活跃用户
+                    const usersHtml = data.active_users.map(user => `
+                        <div class="keyword-item">
+                            <span class="keyword-text">${user.name}</span>
+                            <span class="keyword-count">${user.count}</span>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('activeUsers').innerHTML = usersHtml;
+                    
+                    // 更新最近消息
+                    const messagesHtml = data.recent_messages.map(msg => `
+                        <div class="keyword-item">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; color: #333;">${msg.sender_name}</div>
+                                <div style="font-size: 0.9rem; color: #666; margin-top: 4px;">${msg.content}</div>
+                                <div style="font-size: 0.8rem; color: #888; margin-top: 2px;">
+                                    ${new Date(msg.timestamp).toLocaleString()}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('recentMessages').innerHTML = messagesHtml;
+                    
+                    // 更新热门关键词
+                    const keywordsHtml = data.top_keywords.map(item => `
+                        <div class="keyword-item">
+                            <span class="keyword-text">${item.keyword}</span>
+                            <span class="keyword-count">${item.count}</span>
+                        </div>
+                    `).join('');
+                    
+                    // 如果有关键词显示区域就更新
+                    const keywordDisplay = document.getElementById('groupKeywords');
+                    if (keywordDisplay) {
+                        keywordDisplay.innerHTML = keywordsHtml;
+                    }
+                }
+            } catch (error) {
+                console.error('加载群组详情失败:', error);
+            }
+        }
+        
+        // 加载趋势数据
+        async function loadTrendData(groupId) {
+            try {
+                const response = await fetch(`/api/trends/${groupId}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const dates = data.trends.map(t => t.date);
+                    const counts = data.trends.map(t => t.message_count);
+                    
+                    // 销毁旧图表
+                    if (trendChart) {
+                        trendChart.destroy();
+                    }
+                    
+                    // 创建新图表
+                    const ctx = document.getElementById('trendChart').getContext('2d');
+                    trendChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dates,
+                            datasets: [{
+                                label: '消息数量',
+                                data: counts,
+                                borderColor: '#667eea',
+                                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top'
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: '消息数量'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: '日期'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载趋势数据失败:', error);
+            }
+        }
+        
+        // 加载时段分布
+        async function loadHourDistribution(groupId) {
+            try {
+                const response = await fetch(`/api/group/${groupId}`);
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.statistics.hour_distribution) {
+                    const hours = Array.from({length: 24}, (_, i) => i);
+                    const counts = hours.map(hour => data.statistics.hour_distribution[hour] || 0);
+                    
+                    // 销毁旧图表
+                    if (hourChart) {
+                        hourChart.destroy();
+                    }
+                    
+                    // 创建新图表
+                    const ctx = document.getElementById('hourChart').getContext('2d');
+                    hourChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: hours.map(h => `${h}:00`),
+                            datasets: [{
+                                label: '消息数量',
+                                data: counts,
+                                backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                                borderColor: '#667eea',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: '消息数量'
+                                    }
+                                },
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: '小时'
+                                    },
+                                    ticks: {
+                                        maxTicksLimit: 12
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载时段分布失败:', error);
+            }
+        }
+        
+        // 分析文本
+        async function analyzeText() {
+            const text = document.getElementById('analyzeText').value.trim();
+            
+            if (!text) {
+                alert('请输入要分析的文本');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // 显示分析结果
+                    document.getElementById('analysisResult').style.display = 'block';
+                    
+                    // 获取当前方法的关键词
+                    const keywords = data.methods[currentMethod];
+                    
+                    // 显示关键词
+                    const keywordsHtml = keywords.map((keyword, index) => `
+                        <div class="keyword-item">
+                            <span class="keyword-text">${index + 1}. ${keyword}</span>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('analysisKeywords').innerHTML = keywordsHtml;
+                    
+                    // 显示词频统计
+                    const wordFreqHtml = Object.entries(data.word_frequency).map(([word, count]) => `
+                        <div class="keyword-item">
+                            <span class="keyword-text">${word}</span>
+                            <span class="keyword-count">${count}</span>
+                        </div>
+                    `).join('');
+                    
+                    // 如果有词频显示区域就更新
+                    const freqDisplay = document.getElementById('wordFrequency');
+                    if (!freqDisplay) {
+                        const freqHtml = `
+                            <div style="margin-top: 20px;">
+                                <div class="card-title">词频统计 Top 20</div>
+                                <div class="keyword-list" id="wordFrequency">${wordFreqHtml}</div>
+                            </div>
+                        `;
+                        document.getElementById('analysisResult').insertAdjacentHTML('beforeend', freqHtml);
+                    } else {
+                        freqDisplay.innerHTML = wordFreqHtml;
+                    }
+                }
+            } catch (error) {
+                console.error('分析文本失败:', error);
+                alert('分析失败，请稍后重试');
+            }
+        }
+        
+        // 搜索消息
+        async function searchMessages() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            try {
+                let url = `/api/search?q=${encodeURIComponent(query)}`;
+                if (selectedGroupId) {
+                    url += `&group_id=${selectedGroupId}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // 显示搜索结果
+                    const resultsHtml = data.results.map(msg => `
+                        <div class="keyword-item">
+                            <div style="flex: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="font-weight: 600; color: #333;">${msg.sender_name}</div>
+                                    <div style="font-size: 0.8rem; color: #888;">
+                                        ${new Date(msg.timestamp).toLocaleString()}
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #666; margin-top: 8px;">
+                                    ${highlightText(msg.content, query)}
+                                </div>
+                                ${msg.group_id !== selectedGroupId ? `
+                                    <div style="font-size: 0.8rem; color: #667eea; margin-top: 4px;">
+                                        来自: ${msg.group_id}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // 创建或更新搜索结果区域
+                    let searchResults = document.getElementById('searchResults');
+                    if (!searchResults) {
+                        const searchHtml = `
+                            <div style="margin-top: 25px;">
+                                <div class="card-title">搜索结果 (${data.count}条)</div>
+                                <div class="keyword-list" id="searchResults" style="max-height: 400px;">
+                                    ${resultsHtml}
+                                </div>
+                            </div>
+                        `;
+                        document.querySelector('.analysis-section .card').insertAdjacentHTML('beforeend', searchHtml);
+                    } else {
+                        searchResults.innerHTML = resultsHtml;
+                        searchResults.parentElement.querySelector('.card-title').textContent = `搜索结果 (${data.count}条)`;
+                    }
+                }
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请稍后重试');
+            }
+        }
+        
+        // 高亮文本中的关键词
+        function highlightText(text, query) {
+            if (!query) return text;
+            
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span style="background-color: #ffeb3b; padding: 2px 4px; border-radius: 3px;">$1</span>');
+        }
+        
+        // 监听搜索输入框的Enter键
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchMessages();
+            }
+        });
+        
+        // 添加搜索按钮
+        document.querySelector('.search-box').insertAdjacentHTML('beforeend', `
+            <button class="btn" onclick="searchMessages()" style="margin-top: 10px; width: 100%;">搜索消息</button>
+        `);
+        
+        // 添加词云查看按钮
+        document.querySelector('.analysis-section .card .card-header').insertAdjacentHTML('beforeend', `
+            <button class="btn" onclick="viewWordCloud()" style="margin-left: 10px;">查看词云</button>
+        `);
+        
+        // 查看词云
+        async function viewWordCloud() {
+            if (!selectedGroupId) {
+                alert('请先选择一个群组');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/wordcloud/${selectedGroupId}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // 创建词云弹窗
+                    const modalHtml = `
+                        <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000;">
+                            <div style="background: white; border-radius: 15px; padding: 30px; max-width: 800px; max-height: 80vh; overflow-y: auto;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                    <div class="card-title">词云 - ${selectedGroupId}</div>
+                                    <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666;">×</button>
+                                </div>
+                                <div id="wordcloudChart" style="height: 500px; width: 100%;"></div>
+                                <div style="margin-top: 20px;">
+                                    <div class="card-title">词频详情</div>
+                                    <div class="keyword-list" style="max-height: 200px;">
+                                        ${data.wordcloud.map(item => `
+                                            <div class="keyword-item">
+                                                <span class="keyword-text">${item.text}</span>
+                                                <span class="keyword-count">${item.value}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.body.insertAdjacentHTML('beforeend', modalHtml);
+                    
+                    // 使用ECharts创建词云
+                    const chartDom = document.getElementById('wordcloudChart');
+                    const myChart = echarts.init(chartDom);
+                    
+                    const option = {
+                        series: [{
+                            type: 'wordCloud',
+                            shape: 'circle',
+                            left: 'center',
+                            top: 'center',
+                            width: '90%',
+                            height: '90%',
+                            right: null,
+                            bottom: null,
+                            sizeRange: [20, 80],
+                            rotationRange: [0, 0],
+                            rotationStep: 45,
+                            gridSize: 8,
+                            drawOutOfBound: false,
+                            layoutAnimation: true,
+                            textStyle: {
+                                fontFamily: 'sans-serif',
+                                fontWeight: 'bold',
+                                color: function () {
+                                    return 'rgb(' + [
+                                        Math.round(Math.random() * 160),
+                                        Math.round(Math.random() * 160),
+                                        Math.round(Math.random() * 160)
+                                    ].join(',') + ')';
+                                }
+                            },
+                            emphasis: {
+                                focus: 'self',
+                                textStyle: {
+                                    shadowBlur: 10,
+                                    shadowColor: '#333'
+                                }
+                            },
+                            data: data.wordcloud
+                        }]
+                    };
+                    
+                    myChart.setOption(option);
+                    
+                    // 响应窗口大小变化
+                    window.addEventListener('resize', function() {
+                        myChart.resize();
+                    });
+                }
+            } catch (error) {
+                console.error('加载词云失败:', error);
+                alert('加载词云失败');
+            }
+        }
+        
+        // 关闭弹窗
+        function closeModal() {
+            const modal = document.querySelector('div[style*="position: fixed; top: 0"]');
+            if (modal) {
+                modal.remove();
+            }
+        }
+    </script>
+</body>
+</html>

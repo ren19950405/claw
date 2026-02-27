@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐛 国际酒店Bug跟踪系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: top;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #ffeaa7;
+            color: #d63031;
+        }
+        
+        .status-in-progress {
+            background: #74b9ff;
+            color: #0984e3;
+        }
+        
+        .status-resolved {
+            background: #55efc4;
+            color: #00b894;
+        }
+        
+        .status-closed {
+            background: #dfe6e9;
+            color: #636e72;
+        }
+        
+        .priority {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background: #ff7675;
+            color: #d63031;
+        }
+        
+        .priority-medium {
+            background: #fdcb6e;
+            color: #e17055;
+        }
+        
+        .priority-low {
+            background: #00cec9;
+            color: #0984e3;
+        }
+        
+        .bug-detail {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .bug-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .bug-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .meta-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .meta-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .meta-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .debug-tips {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            border-top: 1px solid #dee2e6;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .header .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stat-item {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐛 国际酒店Bug跟踪系统</h1>
+            <p>实时Bug跟踪与管理平台</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value">5</span>
+                    <span class="stat-label">总Bug数</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">5</span>
+                    <span class="stat-label">待处理</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">0</span>
+                    <span class="stat-label">处理中</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">3</span>
+                    <span class="stat-label">高优先级</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">📊 Bug汇总表</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>提出人</th>
+                            <th>状态</th>
+                            <th>优先级</th>
+                            <th>分类</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="showBugDetail('BUG-001')" style="cursor: pointer;">
+                            <td><strong>BUG-001</strong></td>
+                            <td>价格同步失败</td>
+                            <td>张三</td>
+                            <td><span class="status status-pending">待处理</span></td>
+                            <td><span class="priority priority-medium">中</span></td>
+                            <td>功能</td>
+                            <td>2026-02-26</td>
+                        </tr>
+                        <tr onclick="showBugDetail('BUG-002')" style="cursor: pointer;">
+                            <td><strong>BUG-002</strong></td>
+                            <td>时区计算错误</td>
+                            <td>李四</td>
+                            <td><span class="status status-pending">待处理</span></td>
+                            <td><span class="priority priority-high">高</span></td>
+                            <td>功能</td>
+                            <td>2026-02-26</td>
+                        </tr>
+                        <tr onclick="showBugDetail('BUG-003')" style="cursor: pointer;">
+                            <td><strong>BUG-003</strong></td>
+                            <td>国际酒店提交订单失败</td>
+                            <td>一键bug</td>
+                            <td><span class="status status-pending">待处理</span></td>
+                            <td><span class="priority priority-high">高</span></td>
+                            <td>功能</td>
+                            <td>2026-02-26</td>
+                        </tr>
+                        <tr onclick="showBugDetail('BUG-004')" style="cursor: pointer;">
+                            <td><strong>BUG-004</strong></td>
+                            <td>登录页面验证码不显示</td>
+                            <td>一键bug</td>
+                            <td><span class="status status-pending">待处理</span></td>
+                            <td><span class="priority priority-medium">中</span></td>
+                            <td>UI</td>
+                            <td>2026-02-26</td>
+                        </tr>
+                        <tr onclick="showBugDetail('BUG-005')" style="cursor: pointer;">
+                            <td><strong>BUG-005</strong></td>
+                            <td>国际酒店订单详情页面加载失败</td>
+                            <td>一键bug</td>
+                            <td><span class="status status-pending">待处理</span></td>
+                            <td><span class="priority priority-high">高</span></td>
+                            <td>功能</td>
+                            <td>2026-02-26</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">📋 Bug详情</h2>
+                <div id="bug-detail-container">
+                    <!-- Bug详情会动态显示在这里 -->
+                    <div class="bug-detail">
+                        <div class="bug-id">👈 点击表格中的Bug查看详情</div>
+                        <p>点击上方表格中的任意一行，查看该Bug的详细信息、重现步骤和调试建议。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">📈 统计信息</h2>
+                <div class="bug-meta">
+                    <div class="meta-item">
+                        <div class="meta-label">状态分布</div>
+                        <div class="meta-value">待处理: 5 (100%)</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">优先级分布</div>
+                        <div class="meta-value">高: 3 | 中: 2 | 低: 0</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">分类分布</div>
+                        <div class="meta-value">功能: 4 | UI: 1</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">最后更新</div>
+                        <div class="meta-value">2026-02-26 10:50 UTC</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🐛 Bug跟踪系统 v1.0.0 | 最后更新: 2026-02-26 10:50 UTC</p>
+            <p>使用 <code>一键bug: [描述]</code> 命令快速记录新Bug</p>
+        </div>
+    </div>
+
+    <script>
+        const bugDatabase = {
+            'BUG-001': {
+                id: 'BUG-001',
+                title: '价格同步失败',
+                description: '国际酒店价格同步时，部分房型价格未更新到最新',
+                reporter: '张三',
+                status: '待处理',
+                priority: '中',
+                category: '功能',
+                created: '2026-02-26',
+                assignee: '待分配',
+                steps: [
+                    '进入国际酒店管理后台',
+                    '执行价格同步操作',
+                    '查看同步结果，部分房型价格未更新'
+                ],
+                impact: '所有国际酒店房型',
+                debugTips: `# 1. 检查价格同步日志
+grep "价格同步" /var/log/hotel-service.log
+
+# 2. 验证API调用
+curl -X POST "http://price-service/api/sync" -H "Content-Type: application/json"
+
+# 3. 检查数据库
+SELECT * FROM hotel_prices WHERE updated_at < NOW() - INTERVAL '1 hour';`
+            },
+            'BUG-002': {
+                id: 'BUG-002',
+                title: '时区计算错误',
+                description: '跨时区酒店入住时间计算有误，导致预订冲突',
+                reporter: '李四',
+                status: '待处理',
+                priority: '高',
+                category: '功能',
+                created: '2026-02-26',
+                assignee: '待分配',
+                steps: [
+                    '预订跨时区酒店（如纽约→东京）',
+                    '查看入住时间计算',
+                    '发现时间计算错误'
+                ],
+                impact: '跨时区预订用户',
+                debugTips: `// 检查时区转换逻辑
+const checkInTime = moment(checkInDate)
+  .tz(hotelTimezone)
+  .format('YYYY-MM-DD HH:mm:ss');
+
+// 验证时区数据库
+const timezone = moment.tz.guess();
+console.log('当前时区:', timezone);`
+            },
+            'BUG-003': {
+                id: 'BUG-003',
+                title: '国际酒店提交订单失败',
+                description: '用户在国际酒店预订时，提交订单操作失败，系统提示"订单创建异常"',
+                reporter: '一键bug',
+                status: '待处理',
+                priority: '高',
+                category: '功能',
+                created: '2026-02-26',
+                assignee: '待分配',
+                steps: [
+                    '选择国际酒店房型',
+                    '填写预订信息',
+                    '点击提交订单',
+                    '系统报错"订单创建异常"'
+                ],
+                impact: '所有国际酒店预订用户',
+                debugTips: `# 1. 检查订单服务状态
+systemctl status order-service
+
+# 2. 查看错误日志
+tail -f /var/log/order-service/error.log
+
+# 3. 验证库存
+curl "http://inventory-service/api/check?hotel_id=123&room_type=deluxe"`
+            },
+            'BUG-004': {
+                id: 'BUG-004',
+                title: '登录页面验证码不显示',
+                description: '用户登录时，验证码图片无法显示，页面显示空白或加载失败',
+                reporter: '一键bug',
+                status: '待处理',
+                priority: '中',
+                category: 'UI',
+                created: '2026-02-26',
+                assignee: '待分配',
+                steps: [
+                    '访问登录页面',
+                    '输入用户名密码',
+                    '验证码区域显示空白'
+                ],
+                impact: '所有需要登录的用户',
+                debugTips: `# 1. 检查验证码服务
+curl "http://captcha-service/api/generate"
+
+# 2. 查看图片路径
+ls -la /var/www/captcha/images/
+
+# 3. 检查Nginx配置
+nginx -t
+cat /etc/nginx/sites-available/captcha.conf`
+            },
+            'BUG-005': {
+                id: 'BUG-005',
+                title: '国际酒店订单详情页面加载失败',
+                description: '用户查看国际酒店订单详情时，页面加载失败或显示空白',
+                reporter: '一键bug',
+                status: '待处理',
+                priority: '高',
+                category: '功能',
+                created: '2026-02-26',
+                assignee: '待分配',
+                steps: [
+                    '用户登录国际酒店系统',
+                    '进入"我的订单"页面',
+                    '点击任意国际酒店订单',
+                    '订单详情页面加载失败或显示空白'
+                ],
+                impact: '所有查看国际酒店订单详情的用户',
+                debugTips: `# 1. 检查前端JavaScript错误
+# 打开浏览器开发者工具 → Console标签
+
+# 2. 检查网络请求
+# 查看订单详情API调用状态
+
+# 3. 检查后端服务
+systemctl status order-detail-service
+tail -f /var/log/order-detail-service.log
+
+# 4. 验证数据库连接
+psql -h localhost -U postgres -d hotel_db -c "SELECT COUNT(*) FROM international_orders;"
+
+# 5. 检查缓存服务
+redis-cli ping
+redis-cli GET "order:detail:12345"`
+            }
+        };
+
+        function showBugDetail(bugId) {
+            const bug = bugDatabase[bugId];
+            if (!bug) return;
+            
+            const container = document.getElementById('bug-detail-container');
+            
+            let stepsHtml = '';
+            bug.steps.forEach((step, index) => {
+                stepsHtml += `<li>${step}</li>`;
+            });
+            
+            container.innerHTML = `
+                <div class="bug-detail">
+                    <div class="bug-id">${bug.id}: ${bug.title}</div>
+                    <p><strong>描述:</strong> ${bug.description}</p>
+                    
+                    <div class="bug-meta">
+                        <div class="meta-item">
+                            <div class="meta-label">状态</div>
+                            <div class="meta-value"><span class="status status-${bug.status === '待处理' ? 'pending' : bug.status === '处理中' ? 'in-progress' : bug.status === '已解决' ? 'resolved' : 'closed'}">${bug.status}</span></div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">优先级</div>
+                            <div class="meta-value"><span class="priority priority-${bug.priority === '高' ? 'high' : bug.priority === '中' ? 'medium' : 'low'}">${bug.priority}</span></div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">分类</div>
+                            <div class="meta-value">${bug.category}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">提出人</div>
+                            <div class="meta-value">${bug.reporter}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">负责人</div>
+                            <div class="meta-value">${bug.assignee}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">创建时间</div>
+                            <div class="meta-value">${bug.created}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 20px 0;">
+                        <strong>重现步骤:</strong>
+                        <ol style="margin: 10px 0 20px 20px;">
+                            ${stepsHtml}
+                        </ol>
+                        
+                        <strong>影响范围:</strong>
+                        <p>${bug.impact}</p>
+                    </div>
+                    
+                    <div class="debug-tips">
+                        <strong>🔧 调试建议:</strong>
+                        <pre style="margin-top: 10px; white-space: pre-wrap;">${bug.debugTips}</pre>
+                    </div>
+                </div>
+            `;
+            
+            // 滚动到详情区域
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 页面加载时显示第一个Bug的详情
+        document.addEventListener('DOMContentLoaded', function() {
+            showBugDetail('BUG-001');
+        });
+    </script>
+</body>
+</html>
