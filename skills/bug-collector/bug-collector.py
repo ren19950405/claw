@@ -129,27 +129,49 @@ class BugCollector:
     
     def format_for_bitable(self, bug_info: Dict[str, Any]) -> Dict[str, Any]:
         """格式化 Bug 信息为多维表格字段"""
-        fields = {
-            "Bug ID": bug_info['bug_id'],
-            "标题": bug_info['title'],
-            "详细描述": bug_info['description'],
-            "提出人": bug_info['reporter'],  # 需要转换为用户ID格式
-            "提出时间": bug_info['created_at'],
-            "分类": bug_info['category'],
-            "优先级": bug_info['priority'],
-            "状态": "新建",
-            "负责人": "",  # 初始为空
-            "解决时间": "",
-            "备注": bug_info.get('additional_notes', '')
-        }
+        fields = {}
         
-        # 添加可选字段
-        if bug_info.get('reproduce_steps'):
-            fields["复现步骤"] = bug_info['reproduce_steps']
-        if bug_info.get('expected_result'):
-            fields["预期结果"] = bug_info['expected_result']
-        if bug_info.get('actual_result'):
-            fields["实际结果"] = bug_info['actual_result']
+        # 从配置中获取字段映射
+        bitable_fields = self.config.get('bitable_fields', {})
+        
+        # 映射核心字段
+        for field_name, field_type in bitable_fields.items():
+            if field_name in ["Bug ID", "国际酒店bug 收集"]:
+                fields[field_name] = bug_info['bug_id']
+            elif field_name == "标题":
+                fields[field_name] = bug_info['title']
+            elif field_name in ["详细描述", "描述"]:
+                fields[field_name] = bug_info['description']
+            elif field_name == "提出人":
+                fields[field_name] = bug_info['reporter']  # 需要转换为用户ID格式
+            elif field_name in ["提出时间", "创建时间"]:
+                fields[field_name] = bug_info['created_at']
+            elif field_name == "分类":
+                fields[field_name] = bug_info['category']
+            elif field_name == "优先级":
+                fields[field_name] = bug_info['priority']
+            elif field_name == "状态":
+                fields[field_name] = "新建"
+            elif field_name == "负责人":
+                fields[field_name] = ""  # 初始为空
+            elif field_name in ["解决时间", "完成时间"]:
+                fields[field_name] = ""
+            elif field_name == "备注":
+                fields[field_name] = bug_info.get('additional_notes', '')
+            elif field_name == "复现步骤" and bug_info.get('reproduce_steps'):
+                fields[field_name] = bug_info['reproduce_steps']
+            elif field_name == "预期结果" and bug_info.get('expected_result'):
+                fields[field_name] = bug_info['expected_result']
+            elif field_name == "实际结果" and bug_info.get('actual_result'):
+                fields[field_name] = bug_info['actual_result']
+        
+        # 确保至少有一个字段用于存储bug_id
+        if not any(key in fields for key in ["Bug ID", "国际酒店bug 收集"]):
+            # 如果没有匹配的字段，使用第一个文本字段作为bug_id字段
+            for field_name, field_type in bitable_fields.items():
+                if field_type == "text":
+                    fields[field_name] = bug_info['bug_id']
+                    break
         
         return fields
     

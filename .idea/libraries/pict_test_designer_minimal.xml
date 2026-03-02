@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="pict-test-designer-minimal">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/skills/pypict-claude-skill/releases/pict-test-designer-minimal.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
